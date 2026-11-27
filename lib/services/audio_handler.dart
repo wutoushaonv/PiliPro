@@ -7,6 +7,7 @@ import 'package:PiliPlus/models_new/live/live_room_info_h5/data.dart';
 import 'package:PiliPlus/models_new/pgc/pgc_info_model/episode.dart';
 import 'package:PiliPlus/models_new/video/video_detail/data.dart';
 import 'package:PiliPlus/models_new/video/video_detail/page.dart';
+import 'package:PiliPlus/pages/common/common_intro_controller.dart';
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/models/play_status.dart';
 import 'package:PiliPlus/utils/extension/iterable_ext.dart';
@@ -66,6 +67,20 @@ class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
     // await player.seekTo(position);
   }
 
+  /// 蓝牙/耳机「下一曲」— 走播放页自己的下一个逻辑（合集、播放列表、自动连播）
+  @override
+  Future<void> skipToNext() async {
+    // ignore: unused_result
+    CommonIntroController.active?.nextPlay();
+  }
+
+  /// 蓝牙/耳机「上一曲」
+  @override
+  Future<void> skipToPrevious() async {
+    // ignore: unused_result
+    CommonIntroController.active?.prevPlay();
+  }
+
   void setMediaItem(MediaItem newMediaItem) {
     if (!enableBackgroundPlay) return;
     // if (kDebugMode) {
@@ -104,6 +119,7 @@ class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
             ? AudioProcessingState.buffering
             : processingState,
         controls: [
+          MediaControl.skipToPrevious,
           if (!isLive)
             MediaControl.rewind.copyWith(
               androidIcon: 'drawable/ic_baseline_replay_10_24',
@@ -113,6 +129,7 @@ class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
             MediaControl.fastForward.copyWith(
               androidIcon: 'drawable/ic_baseline_forward_10_24',
             ),
+          MediaControl.skipToNext,
         ],
         playing: playing,
         systemActions: const {
